@@ -36,6 +36,8 @@ func main() {
 	}
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)
+	cmds.Register("reset", commands.ResetCommand)
+	cmds.Register("users", commands.UsersCommand)
 	args := os.Args
 
 	if len(args) < 2 {

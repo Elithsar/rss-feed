@@ -15,3 +15,10 @@ WHERE id = $1;
 -- name: GetUserByName :one
 SELECT * FROM users
 WHERE name = $1;
+
+-- name: GetUsers :many
+SELECT * FROM users
+ORDER BY name;
+
+-- name: ClearUsersTable :exec
+TRUNCATE TABLE users;
