@@ -13,9 +13,14 @@ type Config struct {
 	CurrentUsername string `json:"current_user_name"`
 }
 
-func (c *Config) SetUser(user string) {
+func (c *Config) SetUser(user string) error {
 	c.CurrentUsername = user
-	write(*c)
+	err := write(*c)
+
+	if err != nil {
+		return fmt.Errorf("could not write config: %v", err)
+	}
+	return nil
 }
 
 func getConfigFilePath() (string, error) {

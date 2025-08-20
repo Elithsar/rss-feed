@@ -1,25 +1,54 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
+	"os"
 
+	"github.com/elithsar/rss-feed/internal/commands"
 	"github.com/elithsar/rss-feed/internal/config"
+	"github.com/elithsar/rss-feed/internal/database"
+
+	_ "github.com/lib/pq"
 )
 
 func main() {
+
 	cfg, err := config.Read()
 	if err != nil {
 		fmt.Errorf("could not read config: %v", err)
 		return
 	}
 
-	cfg.SetUser("Lane")
+	state := &commands.State{
+		Cfg: &cfg,
+	}
+	db, err := sql.Open("postgres", cfg.DbURL)
 
-	cfg, err = config.Read()
 	if err != nil {
-		fmt.Errorf("could not read config: %v", err)
+		fmt.Println("Failed to connect to the database:", err)
+		os.Exit(1)
+	}
+	state.Db = database.New(db)
+
+	cmds := commands.Commands{
+		Commands: make(map[string]func(*commands.State, commands.Command) error),
+	}
+	cmds.Register("login", commands.LoginCommand)
+	cmds.Register("register", commands.RegisterCommand)
+	args := os.Args
+
+	if len(args) < 2 {
+		fmt.Println("Usage: rss-feed <command> [arguments]")
+		os.Exit(1)
+	}
+	cmd := commands.Command{
+		Name:      args[1],
+		Arguments: args[2:],
+	}
+	err = cmds.Run(state, cmd)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
 		return
 	}
-
-	fmt.Printf("%s", cfg)
 }
