@@ -36,6 +36,7 @@ func main() {
 	}
 	cmds.Register("addfeed", commands.AddFeedCommand)
 	cmds.Register("agg", commands.AggCommand)
+	cmds.Register("feeds", commands.FeedsCommand)
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)
 	cmds.Register("reset", commands.ResetCommand)
