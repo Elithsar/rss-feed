@@ -34,11 +34,11 @@ func main() {
 	cmds := commands.Commands{
 		Commands: make(map[string]func(*commands.State, commands.Command) error),
 	}
-	cmds.Register("addfeed", commands.AddFeedCommand)
+	cmds.Register("addfeed", commands.MiddlewareLoggedIn(commands.AddFeedCommand))
 	cmds.Register("agg", commands.AggCommand)
 	cmds.Register("feeds", commands.FeedsCommand)
-	cmds.Register("follow", commands.FollowCommand)
-	cmds.Register("following", commands.FollowingCommand)
+	cmds.Register("follow", commands.MiddlewareLoggedIn(commands.FollowCommand))
+	cmds.Register("following", commands.MiddlewareLoggedIn(commands.FollowingCommand))
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)
 	cmds.Register("reset", commands.ResetCommand)

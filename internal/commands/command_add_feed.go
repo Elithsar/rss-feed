@@ -11,20 +11,13 @@ import (
 	"github.com/google/uuid"
 )
 
-func AddFeedCommand(state *State, cmd Command) error {
+func AddFeedCommand(state *State, cmd Command, user database.User) error {
 	if len(cmd.Arguments) < 2 {
 		fmt.Println("usage: addfeed <name> <url>")
 		os.Exit(1)
 	}
 	name := cmd.Arguments[0]
 	url := cmd.Arguments[1]
-
-	user, err := state.Db.GetUserByName(context.Background(), state.Cfg.CurrentUsername)
-	if err != nil {
-		fmt.Printf("could not find user: %v\n", err)
-		os.Exit(1)
-	}
-
 	feed, err := state.Db.CreateFeed(context.Background(), database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
@@ -51,5 +44,5 @@ func AddFeedCommand(state *State, cmd Command) error {
 		Name:      "follow",
 		Arguments: []string{url},
 	}
-	return FollowCommand(state, followCmd)
+	return FollowCommand(state, followCmd, user)
 }

@@ -11,19 +11,12 @@ import (
 	"github.com/google/uuid"
 )
 
-func FollowCommand(state *State, cmd Command) error {
+func FollowCommand(state *State, cmd Command, user database.User) error {
 	if len(cmd.Arguments) < 1 {
 		fmt.Println("usage: follow <url>")
 		os.Exit(1)
 	}
 	url := cmd.Arguments[0]
-
-	user, err := state.Db.GetUserByName(context.Background(), state.Cfg.CurrentUsername)
-	if err != nil {
-		fmt.Printf("could not find user: %v\n", err)
-		os.Exit(1)
-	}
-
 	feed, err := state.Db.GetFeedByUrl(context.Background(), url)
 	if err != nil {
 		fmt.Printf("could not find feed: %v\n", err)
