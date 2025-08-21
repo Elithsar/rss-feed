@@ -47,5 +47,9 @@ func AddFeedCommand(state *State, cmd Command) error {
 	fmt.Printf("Created At: %s\n", feed.CreatedAt.Format(time.RFC3339))
 	fmt.Printf("Updated At: %s\n", feed.UpdatedAt.Format(time.RFC3339))
 
-	return nil
+	followCmd := Command{
+		Name:      "follow",
+		Arguments: []string{url},
+	}
+	return FollowCommand(state, followCmd)
 }
