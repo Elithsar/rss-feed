@@ -21,4 +21,5 @@ SELECT * FROM users
 ORDER BY name;
 
 -- name: ClearUsersTable :exec
-TRUNCATE TABLE users;
+DELETE
+FROM users;

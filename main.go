@@ -34,6 +34,7 @@ func main() {
 	cmds := commands.Commands{
 		Commands: make(map[string]func(*commands.State, commands.Command) error),
 	}
+	cmds.Register("addfeed", commands.AddFeedCommand)
 	cmds.Register("agg", commands.AggCommand)
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)

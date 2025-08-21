@@ -13,7 +13,8 @@ import (
 )
 
 const clearUsersTable = `-- name: ClearUsersTable :exec
-TRUNCATE TABLE users
+DELETE
+FROM users
 `
 
 func (q *Queries) ClearUsersTable(ctx context.Context) error {
