@@ -2,17 +2,38 @@ package commands
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"html"
 	"os"
+	"time"
 
+	"github.com/elithsar/rss-feed/internal/database"
 	"github.com/elithsar/rss-feed/internal/rss"
 )
 
-func AggCommand(state *State, cmd Command) error {
-	url := "https://www.wagslane.dev/index.xml"
+func AggCommand(state *State, cmd Command, timeBetweenRequests time.Duration) error {
+	fmt.Printf("Collecting feeds every %s...\n", timeBetweenRequests)
+	ticker := time.NewTicker(timeBetweenRequests)
+	for ; ; <-ticker.C {
+		scrapeFeeds(state)
+	}
+}
 
-	rssFeed, err := rss.FetchFeed(context.Background(), url)
+func scrapeFeeds(state *State) error {
+	feed, err := state.Db.GetNextFeedToFetch(context.Background())
+
+	if err != nil {
+		fmt.Printf("could not get next feed to fetch: %v\n", err)
+		os.Exit(1)
+	}
+
+	state.Db.MarkFeedFetched(context.Background(), database.MarkFeedFetchedParams{
+		ID:            feed.ID,
+		LastFetchedAt: sql.NullTime{Time: time.Now(), Valid: true},
+	})
+
+	rssFeed, err := rss.FetchFeed(context.Background(), feed.Url)
 
 	if err != nil {
 		fmt.Printf("could not fetch RSS feed: %v\n", err)

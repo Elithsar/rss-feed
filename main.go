@@ -4,10 +4,12 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/elithsar/rss-feed/internal/commands"
 	"github.com/elithsar/rss-feed/internal/config"
 	"github.com/elithsar/rss-feed/internal/database"
+	"github.com/elithsar/rss-feed/internal/middlewares"
 
 	_ "github.com/lib/pq"
 )
@@ -30,19 +32,25 @@ func main() {
 		os.Exit(1)
 	}
 	state.Db = database.New(db)
+	interval, err := time.ParseDuration("1m")
+
+	if err != nil {
+		fmt.Printf("could not parse duration: %v\n", err)
+		os.Exit(1)
+	}
 
 	cmds := commands.Commands{
 		Commands: make(map[string]func(*commands.State, commands.Command) error),
 	}
-	cmds.Register("addfeed", commands.MiddlewareLoggedIn(commands.AddFeedCommand))
-	cmds.Register("agg", commands.AggCommand)
+	cmds.Register("addfeed", middlewares.MiddlewareLoggedIn(commands.AddFeedCommand))
+	cmds.Register("agg", middlewares.MiddlewareIntervalRepeat(commands.AggCommand, interval))
 	cmds.Register("feeds", commands.FeedsCommand)
-	cmds.Register("follow", commands.MiddlewareLoggedIn(commands.FollowCommand))
-	cmds.Register("following", commands.MiddlewareLoggedIn(commands.FollowingCommand))
+	cmds.Register("follow", middlewares.MiddlewareLoggedIn(commands.FollowCommand))
+	cmds.Register("following", middlewares.MiddlewareLoggedIn(commands.FollowingCommand))
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)
 	cmds.Register("reset", commands.ResetCommand)
-	cmds.Register("unfollow", commands.MiddlewareLoggedIn(commands.UnfollowCommand))
+	cmds.Register("unfollow", middlewares.MiddlewareLoggedIn(commands.UnfollowCommand))
 	cmds.Register("users", commands.UsersCommand)
 	args := os.Args
 

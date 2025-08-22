@@ -16,7 +16,7 @@ func LoginCommand(state *State, cmd Command) error {
 
 	user, err := state.Db.GetUserByName(context.Background(), cmd.Arguments[0])
 	if err != nil {
-		fmt.Printf("could not check if user exists: %v", err)
+		fmt.Printf("could not check if user exists: %v\n", err)
 		os.Exit(1)
 	} else if user.ID == uuid.Nil {
 		fmt.Printf("User %s does not exist\n", cmd.Arguments[0])
@@ -26,7 +26,7 @@ func LoginCommand(state *State, cmd Command) error {
 	err = state.Cfg.SetUser(cmd.Arguments[0])
 
 	if err != nil {
-		return fmt.Errorf("could not set user: %v", err)
+		return fmt.Errorf("could not set user: %v\n", err)
 	}
 
 	fmt.Printf("User set to %s\n", cmd.Arguments[0])
