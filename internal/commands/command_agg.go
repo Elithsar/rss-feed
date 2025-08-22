@@ -4,12 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"html"
 	"os"
 	"time"
 
 	"github.com/elithsar/rss-feed/internal/database"
 	"github.com/elithsar/rss-feed/internal/rss"
+	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
 
 func AggCommand(state *State, cmd Command, timeBetweenRequests time.Duration) error {
@@ -40,15 +41,33 @@ func scrapeFeeds(state *State) error {
 		os.Exit(1)
 	}
 
-	fmt.Printf("Title: %s\n", html.EscapeString(rssFeed.Channel.Title))
-	fmt.Printf("Description: %s\n", html.EscapeString(rssFeed.Channel.Description))
-	fmt.Printf("Link: %s\n", rssFeed.Channel.Link)
 	for _, item := range rssFeed.Channel.Item {
-		fmt.Printf("Item Title: %s\n", html.EscapeString(item.Title))
-		fmt.Printf("Item Link: %s\n", item.Link)
-		fmt.Printf("Item Description: %s\n", html.EscapeString(item.Description))
-		fmt.Printf("Item PubDate: %s\n", item.PubDate)
-		fmt.Println()
+		pubDateParsed, err := time.Parse(time.RFC1123Z, item.PubDate)
+
+		if err != nil {
+			fmt.Printf("could not parse pubDate: %v\n", err)
+			os.Exit(1)
+		}
+
+		_, err = state.Db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: sql.NullString{String: item.Description, Valid: true},
+			PublishedAt: sql.NullTime{Time: pubDateParsed, Valid: true},
+			FeedID:      feed.ID,
+		})
+
+		if err != nil {
+			// Check duplicate key error code
+			if pqErr, ok := err.(*pq.Error); ok && pqErr.Code == "23505" {
+				continue
+			}
+			fmt.Printf("could not create post: %v\n", err)
+			os.Exit(1)
+		}
 	}
 
 	return nil

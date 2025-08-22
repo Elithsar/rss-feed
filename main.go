@@ -19,7 +19,7 @@ func main() {
 	cfg, err := config.Read()
 	if err != nil {
 		fmt.Errorf("could not read config: %v", err)
-		return
+		os.Exit(1)
 	}
 
 	state := &commands.State{
@@ -32,7 +32,7 @@ func main() {
 		os.Exit(1)
 	}
 	state.Db = database.New(db)
-	interval, err := time.ParseDuration("1m")
+	interval, err := time.ParseDuration("2h")
 
 	if err != nil {
 		fmt.Printf("could not parse duration: %v\n", err)
@@ -44,6 +44,7 @@ func main() {
 	}
 	cmds.Register("addfeed", middlewares.MiddlewareLoggedIn(commands.AddFeedCommand))
 	cmds.Register("agg", middlewares.MiddlewareIntervalRepeat(commands.AggCommand, interval))
+	cmds.Register("browse", middlewares.MiddlewareLoggedIn(commands.BrowseCommand))
 	cmds.Register("feeds", commands.FeedsCommand)
 	cmds.Register("follow", middlewares.MiddlewareLoggedIn(commands.FollowCommand))
 	cmds.Register("following", middlewares.MiddlewareLoggedIn(commands.FollowingCommand))
