@@ -26,7 +26,8 @@ func LoginCommand(state *State, cmd Command) error {
 	err = state.Cfg.SetUser(cmd.Arguments[0])
 
 	if err != nil {
-		return fmt.Errorf("could not set user: %v\n", err)
+		fmt.Printf("could not set user: %v\n", err)
+		os.Exit(1)
 	}
 
 	fmt.Printf("User set to %s\n", cmd.Arguments[0])
