@@ -42,6 +42,7 @@ func main() {
 	cmds.Register("login", commands.LoginCommand)
 	cmds.Register("register", commands.RegisterCommand)
 	cmds.Register("reset", commands.ResetCommand)
+	cmds.Register("unfollow", commands.MiddlewareLoggedIn(commands.UnfollowCommand))
 	cmds.Register("users", commands.UsersCommand)
 	args := os.Args
 
